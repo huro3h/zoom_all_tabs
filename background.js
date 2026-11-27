@@ -1,4 +1,3 @@
-// キーのプレフィックス a-,b-... はショートカット設定画面での並び順を決めるため意味を持つ
 const ZOOM_FACTOR_BY_COMMAND = {
   'a-zoom-90': 0.9,
   'b-zoom-100': 1.0,
@@ -9,7 +8,6 @@ const ZOOM_FACTOR_BY_COMMAND = {
 const DEFAULT_CUSTOM_ZOOM_1 = 1.50;
 const DEFAULT_CUSTOM_ZOOM_2 = 2.00;
 
-// 最後に一括指定した倍率。新しく開いたタブを揃え直すために保持する
 const LAST_ZOOM_FACTOR_KEY = 'lastZoomFactor';
 const ZOOM_FACTOR_EPSILON = 0.001;
 
@@ -47,7 +45,6 @@ async function changeAllTabsZoom(zoomFactor) {
   }
 }
 
-// 一括変更時に開いていなかったオリジンには古い倍率が per-origin で残るため、表示のたびに揃え直す
 async function applyLastZoomFactorToTab(tabId, url) {
   if (isBrowserInternalPage(url)) {
     return;
@@ -103,7 +100,6 @@ chrome.tabs.onActivated.addListener((activeInfo) => updateTabZoomBadge(activeInf
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   if (changeInfo.status === 'loading') {
     chrome.action.setBadgeText({ text: '', tabId: tabId });
-    // changeInfo.url があるときは遷移先が確定しているので、描画前に揃えてちらつきを避ける
     if (changeInfo.url) {
       await applyLastZoomFactorToTab(tabId, changeInfo.url);
     }
